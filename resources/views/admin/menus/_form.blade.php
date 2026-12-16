@@ -10,7 +10,7 @@
                 <input type="text" id="name" name="name"
                        class="form-control @error('name') is-invalid @enderror"
                        value="{{ old('name', $menu->name ?? '') }}"
-                       placeholder="Contoh: Nasi Goreng Kampung" required maxlength="150">
+                       placeholder="Contoh: Nasi Goreng Kampung" required maxlength="255">
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror

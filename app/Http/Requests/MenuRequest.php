@@ -10,7 +10,7 @@ class MenuRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
@@ -21,7 +21,7 @@ class MenuRequest extends FormRequest
         $isUpdate = $this->route('menu') !== null;
 
         return [
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'description' => ['required', 'string', 'max:1000'],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999'],
@@ -42,7 +42,7 @@ class MenuRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama menu wajib diisi.',
-            'name.max' => 'Nama menu maksimal 150 karakter.',
+            'name.max' => 'Nama menu maksimal 255 karakter.',
             'category_id.required' => 'Kategori menu wajib dipilih.',
             'category_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
             'description.required' => 'Deskripsi menu wajib diisi.',

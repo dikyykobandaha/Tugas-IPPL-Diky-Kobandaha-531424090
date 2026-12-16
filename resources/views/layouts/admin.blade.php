@@ -39,19 +39,9 @@
         </nav>
 
         <div class="sidebar-footer">
-            <div class="admin-user">
-                <i class="bi bi-person-circle"></i>
-                <div class="admin-user-info">
-                    <span>{{ auth()->user()->name }}</span>
-                    <small>{{ auth()->user()->email }}</small>
-                </div>
-            </div>
-            <form method="POST" action="{{ route('admin.logout') }}">
-                @csrf
-                <button type="submit" class="btn btn-logout w-100">
-                    <i class="bi bi-box-arrow-right"></i> Logout
-                </button>
-            </form>
+            <a href="{{ route('menu.index') }}" target="_blank" rel="noopener" class="btn btn-outline-brand w-100">
+                <i class="bi bi-box-arrow-up-right"></i> Lihat Menu
+            </a>
         </div>
     </aside>
 

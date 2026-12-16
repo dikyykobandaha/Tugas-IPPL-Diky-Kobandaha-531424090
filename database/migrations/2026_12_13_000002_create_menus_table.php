@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             // A category that still has menus can not be deleted (RESTRICT).
             $table->foreignId('category_id')->constrained('categories')->restrictOnDelete();
-            $table->string('name', 150);
+            $table->string('name', 255);
             $table->text('description')->nullable();
             // decimal is safe for currency values, no floating point rounding errors.
             $table->decimal('price', 10, 2);

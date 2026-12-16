@@ -4,10 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Menu;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -15,19 +13,11 @@ class MenuManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    private User $admin;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         Storage::fake('public');
-
-        $this->admin = User::create([
-            'name' => 'Admin Test',
-            'email' => 'admin@test.local',
-            'password' => Hash::make('secret123'),
-        ]);
     }
 
     private function payload(Category $category, array $overrides = []): array
@@ -53,8 +43,6 @@ class MenuManagementTest extends TestCase
             'availability' => Menu::AVAILABILITY_AVAILABLE,
         ]);
 
-        $this->actingAs($this->admin);
-
         $this->get(route('admin.menus.index'))->assertOk()->assertSee('Nasi Goreng');
         $this->get(route('admin.menus.create'))->assertOk()->assertSee('Tambah Menu');
         $this->get(route('admin.menus.show', $menu))->assertOk()->assertSee('Nasi Goreng');
@@ -65,8 +53,7 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Makanan Utama']);
 
-        $this->actingAs($this->admin)
-            ->post(route('admin.menus.store'), $this->payload($category))
+        $this->post(route('admin.menus.store'), $this->payload($category))
             ->assertRedirect(route('admin.menus.index'))
             ->assertSessionHas('success');
 
@@ -81,8 +68,7 @@ class MenuManagementTest extends TestCase
 
     public function test_menu_requires_name_category_description_price_and_photo(): void
     {
-        $this->actingAs($this->admin)
-            ->post(route('admin.menus.store'), [])
+        $this->post(route('admin.menus.store'), [])
             ->assertSessionHasErrors(['name', 'category_id', 'description', 'price', 'image']);
 
         $this->assertDatabaseCount('menus', 0);
@@ -92,8 +78,7 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Minuman']);
 
-        $this->actingAs($this->admin)
-            ->post(route('admin.menus.store'), $this->payload($category, ['price' => -5000]))
+        $this->post(route('admin.menus.store'), $this->payload($category, ['price' => -5000]))
             ->assertSessionHasErrors(['price' => 'Harga tidak boleh bernilai negatif.']);
 
         $this->assertDatabaseCount('menus', 0);
@@ -103,8 +88,7 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Minuman']);
 
-        $this->actingAs($this->admin)
-            ->post(route('admin.menus.store'), $this->payload($category, [
+        $this->post(route('admin.menus.store'), $this->payload($category, [
                 'image' => UploadedFile::fake()->create('menu.pdf', 120, 'application/pdf'),
             ]))
             ->assertSessionHasErrors('image');
@@ -116,8 +100,7 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Minuman']);
 
-        $this->actingAs($this->admin)
-            ->post(route('admin.menus.store'), $this->payload($category, [
+        $this->post(route('admin.menus.store'), $this->payload($category, [
                 'image' => UploadedFile::fake()->image('besar.jpg')->size(3000),
             ]))
             ->assertSessionHasErrors('image');
@@ -129,12 +112,11 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Makanan Utama']);
 
-        $this->actingAs($this->admin)->post(route('admin.menus.store'), $this->payload($category));
+        $this->post(route('admin.menus.store'), $this->payload($category));
         $menu = Menu::firstOrFail();
         $oldImage = $menu->image;
 
-        $this->actingAs($this->admin)
-            ->put(route('admin.menus.update', $menu), $this->payload($category, [
+        $this->put(route('admin.menus.update', $menu), $this->payload($category, [
                 'name' => 'Nasi Goreng Spesial',
                 'price' => 27000,
                 'image' => UploadedFile::fake()->image('baru.jpg', 800, 600),
@@ -155,15 +137,14 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Makanan Utama']);
 
-        $this->actingAs($this->admin)->post(route('admin.menus.store'), $this->payload($category));
+        $this->post(route('admin.menus.store'), $this->payload($category));
         $menu = Menu::firstOrFail();
         $oldImage = $menu->image;
 
         $payload = $this->payload($category, ['price' => 26000]);
         unset($payload['image']);
 
-        $this->actingAs($this->admin)
-            ->put(route('admin.menus.update', $menu), $payload)
+        $this->put(route('admin.menus.update', $menu), $payload)
             ->assertRedirect(route('admin.menus.index'));
 
         $menu->refresh();
@@ -184,16 +165,14 @@ class MenuManagementTest extends TestCase
             'availability' => Menu::AVAILABILITY_AVAILABLE,
         ]);
 
-        $this->actingAs($this->admin)
-            ->patch(route('admin.menus.availability', $menu), [
+        $this->patch(route('admin.menus.availability', $menu), [
                 'availability' => Menu::AVAILABILITY_UNAVAILABLE,
             ])
             ->assertSessionHas('success');
 
         $this->assertSame(Menu::AVAILABILITY_UNAVAILABLE, $menu->fresh()->availability);
 
-        $this->actingAs($this->admin)
-            ->patch(route('admin.menus.availability', $menu), [
+        $this->patch(route('admin.menus.availability', $menu), [
                 'availability' => Menu::AVAILABILITY_AVAILABLE,
             ]);
 
@@ -211,8 +190,7 @@ class MenuManagementTest extends TestCase
             'availability' => Menu::AVAILABILITY_AVAILABLE,
         ]);
 
-        $this->actingAs($this->admin)
-            ->patch(route('admin.menus.availability', $menu), ['availability' => 'entah'])
+        $this->patch(route('admin.menus.availability', $menu), ['availability' => 'entah'])
             ->assertSessionHasErrors('availability');
 
         $this->assertSame(Menu::AVAILABILITY_AVAILABLE, $menu->fresh()->availability);
@@ -222,15 +200,14 @@ class MenuManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Camilan']);
 
-        $this->actingAs($this->admin)->post(route('admin.menus.store'), $this->payload($category, [
+        $this->post(route('admin.menus.store'), $this->payload($category, [
             'name' => 'Pisang Goreng',
         ]));
 
         $menu = Menu::firstOrFail();
         $image = $menu->image;
 
-        $this->actingAs($this->admin)
-            ->delete(route('admin.menus.destroy', $menu))
+        $this->delete(route('admin.menus.destroy', $menu))
             ->assertRedirect(route('admin.menus.index'))
             ->assertSessionHas('success');
 

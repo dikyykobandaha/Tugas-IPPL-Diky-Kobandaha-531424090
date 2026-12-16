@@ -9,16 +9,16 @@ return [
     | the application is used by a real restaurant or cafe.
     */
 
-    'name' => env('RESTAURANT_NAME', 'Rasa Nusantara'),
+    'name' => env('RESTAURANT_NAME', 'Rumah Makan Om Calle'),
 
     'tagline' => env('RESTAURANT_TAGLINE', 'Masakan rumahan Indonesia, disajikan hangat setiap hari.'),
 
     'description' => env(
         'RESTAURANT_DESCRIPTION',
-        'Kami memasak dengan bumbu segar dan bahan pilihan. Pindai QR Code di meja Anda untuk melihat menu terbaru, tanpa perlu unduh aplikasi.'
+        'Pindai QR Code di meja Anda untuk melihat menu terbaru.'
     ),
 
-    'hours' => env('RESTAURANT_HOURS', 'Setiap hari, 09.00 - 22.00 WIB'),
+    'hours' => env('RESTAURANT_HOURS', 'Setiap hari, 08.00 - 00.00 WIB'),
 
-    'address' => env('RESTAURANT_ADDRESS', 'Jl. Melati No. 12, Bandung'),
+    'address' => env('RESTAURANT_ADDRESS', 'Jl. Pangeran Hidayat, Kota Tengah, Kota Gorontalo, Gorontalo, Indonesia '),
 ];

@@ -4,29 +4,16 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Menu;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class CategoryManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function admin(): User
-    {
-        return User::create([
-            'name' => 'Admin Test',
-            'email' => 'admin@test.local',
-            'password' => Hash::make('secret123'),
-        ]);
-    }
-
     public function test_admin_can_open_category_pages(): void
     {
         $category = Category::create(['name' => 'Minuman', 'description' => 'Minuman segar']);
-
-        $this->actingAs($this->admin());
 
         $this->get(route('admin.categories.index'))->assertOk()->assertSee('Minuman');
         $this->get(route('admin.categories.create'))->assertOk()->assertSee('Tambah Kategori');
@@ -36,8 +23,7 @@ class CategoryManagementTest extends TestCase
 
     public function test_admin_can_create_a_category(): void
     {
-        $this->actingAs($this->admin())
-            ->post(route('admin.categories.store'), [
+        $this->post(route('admin.categories.store'), [
                 'name' => 'Makanan Utama',
                 'description' => 'Hidangan utama',
             ])
@@ -52,8 +38,7 @@ class CategoryManagementTest extends TestCase
 
     public function test_category_name_is_required(): void
     {
-        $this->actingAs($this->admin())
-            ->post(route('admin.categories.store'), ['name' => '', 'description' => 'Tanpa nama'])
+        $this->post(route('admin.categories.store'), ['name' => '', 'description' => 'Tanpa nama'])
             ->assertSessionHasErrors(['name' => 'Nama kategori wajib diisi.']);
 
         $this->assertDatabaseCount('categories', 0);
@@ -63,8 +48,7 @@ class CategoryManagementTest extends TestCase
     {
         Category::create(['name' => 'Minuman']);
 
-        $this->actingAs($this->admin())
-            ->post(route('admin.categories.store'), ['name' => 'Minuman'])
+        $this->post(route('admin.categories.store'), ['name' => 'Minuman'])
             ->assertSessionHasErrors('name');
 
         $this->assertDatabaseCount('categories', 1);
@@ -74,8 +58,7 @@ class CategoryManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Minuman', 'description' => 'Lama']);
 
-        $this->actingAs($this->admin())
-            ->put(route('admin.categories.update', $category), [
+        $this->put(route('admin.categories.update', $category), [
                 'name' => 'Minuman Dingin',
                 'description' => 'Baru',
             ])
@@ -93,8 +76,7 @@ class CategoryManagementTest extends TestCase
     {
         $category = Category::create(['name' => 'Camilan']);
 
-        $this->actingAs($this->admin())
-            ->delete(route('admin.categories.destroy', $category))
+        $this->delete(route('admin.categories.destroy', $category))
             ->assertRedirect(route('admin.categories.index'))
             ->assertSessionHas('success');
 
@@ -113,8 +95,7 @@ class CategoryManagementTest extends TestCase
             'availability' => Menu::AVAILABILITY_AVAILABLE,
         ]);
 
-        $this->actingAs($this->admin())
-            ->delete(route('admin.categories.destroy', $category))
+        $this->delete(route('admin.categories.destroy', $category))
             ->assertRedirect(route('admin.categories.index'))
             ->assertSessionHas('error');
 

@@ -4,9 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Menu;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -15,12 +13,6 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_shows_statistics_from_the_database(): void
     {
-        $admin = User::create([
-            'name' => 'Admin Test',
-            'email' => 'admin@test.local',
-            'password' => Hash::make('secret123'),
-        ]);
-
         $food = Category::create(['name' => 'Makanan Utama']);
         $drink = Category::create(['name' => 'Minuman']);
 
@@ -46,8 +38,7 @@ class DashboardTest extends TestCase
             'availability' => Menu::AVAILABILITY_UNAVAILABLE,
         ]);
 
-        $this->actingAs($admin)
-            ->get(route('admin.dashboard'))
+        $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Total Menu')
             ->assertSee('Total Kategori')
